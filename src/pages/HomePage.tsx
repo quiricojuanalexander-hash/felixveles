@@ -57,125 +57,127 @@ export function HomePage() {
       )}
 
       {/* Hero Split Section */}
-      <section className="relative overflow-hidden px-6 py-8 lg:py-12">
-        <div className="relative z-20 max-w-7xl mx-auto">
-          <div className="mx-auto mb-8 max-w-5xl overflow-hidden bg-[#F3F1EB]">
+      <section className="relative overflow-hidden px-0 pt-0 pb-8 lg:pb-12">
+        <div className="relative z-20 w-full">
+          <div className="mb-8 w-full overflow-hidden bg-[#F3F1EB]">
             <img
               src="https://res.cloudinary.com/dtaao8krf/image/upload/f_auto/q_auto/F%C3%A9lix_V%C3%A9lez__Nutrici%C3%B3n_y_Bienestar_1_k6fqlx.png"
               alt="Félix Vélez Nutrición y Bienestar"
-              className="h-[240px] w-full object-contain object-center sm:h-[320px] lg:h-[420px]"
+              className="block h-auto w-full object-contain"
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between py-2">
-              <div>
-                <p className="text-xs font-medium text-[#B59449] mb-4">
-                  Félix Vélez Nutrición y Bienestar
-                </p>
-                <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.4rem,4.5vw,3.9rem)] font-semibold leading-[1.08] tracking-tight text-[#141D19] mb-6">
-                  {hero?.title}
-                </h1>
-                <p className="text-base text-[#525D57] leading-relaxed max-w-xl mb-6">
-                  {hero?.subtitle}
-                </p>
-                <p className="text-sm text-[#525D57] leading-relaxed max-w-xl mb-8">
-                  {hero?.body}
-                </p>
-              </div>
-
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate('products')}
-                    className="px-6 py-3 bg-[#1A4331] text-white text-sm font-medium hover:bg-[#123023] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Conocer los productos
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('academy')}
-                    className="px-5 py-3 border border-[#E4E1D8] bg-white text-[#141D19] text-sm font-medium hover:border-[#1A4331] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Comenzar capacitación
-                  </button>
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+              <div className="lg:col-span-6 flex flex-col justify-between py-2">
+                <div>
+                  <p className="text-xs font-medium text-[#B59449] mb-4">
+                    Félix Vélez Nutrición y Bienestar
+                  </p>
+                  <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.4rem,4.5vw,3.9rem)] font-semibold leading-[1.08] tracking-tight text-[#141D19] mb-6">
+                    {hero?.title}
+                  </h1>
+                  <p className="text-base text-[#525D57] leading-relaxed max-w-xl mb-6">
+                    {hero?.subtitle}
+                  </p>
+                  <p className="text-sm text-[#525D57] leading-relaxed max-w-xl mb-8">
+                    {hero?.body}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#525D57] pt-2 border-t border-[#E4E1D8]">
-                  <button
-                    type="button"
-                    onClick={() => navigate('home', { hash: 'oportunidad' })}
-                    className="hover:text-[#1A4331] underline underline-offset-4 cursor-pointer"
-                  >
-                    Oportunidad de negocio
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('assistant')}
-                    className="hover:text-[#1A4331] underline underline-offset-4 cursor-pointer"
-                  >
-                    Asistente virtual 24/7
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVideoOpen(true)}
-                    className="inline-flex items-center gap-1.5 hover:text-[#1A4331] underline underline-offset-4 cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    Video de bienvenida
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 relative">
-              <div className="h-full min-h-[340px] sm:min-h-[420px] lg:min-h-[520px] overflow-hidden border border-[#E4E1D8] bg-[#F3F1EB] relative">
-                <SafeImage
-                  src={hero?.mediaUrl || ASSET_IMAGES.heroFounders}
-                  alt="Félix Vélez y Maritza — Nutrición y Bienestar"
-                  className="w-full h-full object-cover object-top"
-                  fallbackTitle="Félix Vélez y Maritza"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121B17]/85 via-[#121B17]/40 to-transparent p-6 flex items-end justify-between gap-4">
-                  <div className="text-white">
-                    <p className="font-[family-name:var(--font-display)] text-2xl font-semibold">
-                      Félix Vélez y Maritza
-                    </p>
-                    <p className="text-xs text-[#E9E7DF]/90">
-                      Dirección de comunidad · Educación y acompañamiento real
-                    </p>
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigate('products')}
+                      className="px-6 py-3 bg-[#1A4331] text-white text-sm font-medium hover:bg-[#123023] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Conocer los productos
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('academy')}
+                      className="px-5 py-3 border border-[#E4E1D8] bg-white text-[#141D19] text-sm font-medium hover:border-[#1A4331] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Comenzar capacitación
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setVideoOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/95 text-[#141D19] text-xs font-medium hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    Ver presentación
-                  </button>
+
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#525D57] pt-2 border-t border-[#E4E1D8]">
+                    <button
+                      type="button"
+                      onClick={() => navigate('home', { hash: 'oportunidad' })}
+                      className="hover:text-[#1A4331] underline underline-offset-4 cursor-pointer"
+                    >
+                      Oportunidad de negocio
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('assistant')}
+                      className="hover:text-[#1A4331] underline underline-offset-4 cursor-pointer"
+                    >
+                      Asistente virtual 24/7
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVideoOpen(true)}
+                      className="inline-flex items-center gap-1.5 hover:text-[#1A4331] underline underline-offset-4 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      Video de bienvenida
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 relative">
+                <div className="h-full min-h-[340px] sm:min-h-[420px] lg:min-h-[520px] overflow-hidden border border-[#E4E1D8] bg-[#F3F1EB] relative">
+                  <SafeImage
+                    src={hero?.mediaUrl || ASSET_IMAGES.heroFounders}
+                    alt="Félix Vélez y Maritza — Nutrición y Bienestar"
+                    className="w-full h-full object-cover object-top"
+                    fallbackTitle="Félix Vélez y Maritza"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121B17]/85 via-[#121B17]/40 to-transparent p-6 flex items-end justify-between gap-4">
+                    <div className="text-white">
+                      <p className="font-[family-name:var(--font-display)] text-2xl font-semibold">
+                        Félix Vélez y Maritza
+                      </p>
+                      <p className="text-xs text-[#E9E7DF]/90">
+                        Dirección de comunidad · Educación y acompañamiento real
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setVideoOpen(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-white/95 text-[#141D19] text-xs font-medium hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      Ver presentación
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Full-width structural facts strip */}
-          <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-[#E4E1D8] divide-y lg:divide-y-0 lg:divide-x divide-[#E4E1D8]">
-            <div className="py-5 px-4">
-              <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">5 niveles</p>
-              <p className="text-xs text-[#525D57] mt-1">Academia Digital paso a paso</p>
-            </div>
-            <div className="py-5 px-4">
-              <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">{lessons.filter((l) => l.active).length} lecciones</p>
-              <p className="text-xs text-[#525D57] mt-1">Formación ordenada y administrable</p>
-            </div>
-            <div className="py-5 px-4">
-              <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">3 productos</p>
-              <p className="text-xs text-[#525D57] mt-1">Información responsable y oficial</p>
-            </div>
-            <div className="py-5 px-4">
-              <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">24 horas</p>
-              <p className="text-xs text-[#525D57] mt-1">Asistente virtual y duplicación</p>
+            {/* Full-width structural facts strip */}
+            <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-[#E4E1D8] divide-y lg:divide-y-0 lg:divide-x divide-[#E4E1D8]">
+              <div className="py-5 px-4">
+                <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">5 niveles</p>
+                <p className="text-xs text-[#525D57] mt-1">Academia Digital paso a paso</p>
+              </div>
+              <div className="py-5 px-4">
+                <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">{lessons.filter((l) => l.active).length} lecciones</p>
+                <p className="text-xs text-[#525D57] mt-1">Formación ordenada y administrable</p>
+              </div>
+              <div className="py-5 px-4">
+                <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">3 productos</p>
+                <p className="text-xs text-[#525D57] mt-1">Información responsable y oficial</p>
+              </div>
+              <div className="py-5 px-4">
+                <p className="font-[family-name:var(--font-mono)] text-2xl font-medium text-[#141D19] tabular-nums">24 horas</p>
+                <p className="text-xs text-[#525D57] mt-1">Asistente virtual y duplicación</p>
+              </div>
             </div>
           </div>
         </div>
