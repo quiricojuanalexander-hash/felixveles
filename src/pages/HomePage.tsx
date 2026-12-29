@@ -57,16 +57,16 @@ export function HomePage() {
       )}
 
       {/* Hero Split Section */}
-      <section className="relative isolate overflow-hidden px-0 py-12 lg:py-20">
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center opacity-100"
-          style={{
-            backgroundImage:
-              "url('https://res.cloudinary.com/dtaao8krf/image/upload/f_auto/q_auto/F%C3%A9lix_V%C3%A9lez__Nutrici%C3%B3n_y_Bienestar_1_k6fqlx.png')",
-          }}
-          aria-hidden="true"
-        />
-        <div className="relative z-20 max-w-7xl mx-auto px-6">
+      <section className="relative overflow-hidden px-6 py-8 lg:py-12">
+        <div className="relative z-20 max-w-7xl mx-auto">
+          <div className="mx-auto mb-8 max-w-5xl overflow-hidden bg-[#F3F1EB]">
+            <img
+              src="https://res.cloudinary.com/dtaao8krf/image/upload/f_auto/q_auto/F%C3%A9lix_V%C3%A9lez__Nutrici%C3%B3n_y_Bienestar_1_k6fqlx.png"
+              alt="Félix Vélez Nutrición y Bienestar"
+              className="h-[240px] w-full object-contain object-center sm:h-[320px] lg:h-[420px]"
+            />
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between py-2">
               <div>
