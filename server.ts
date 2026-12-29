@@ -1,10 +1,14 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ path: '.env.local' });
+dotenv.config({ path: '.env' });
+
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
+import { v2 as cloudinary } from 'cloudinary';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -68,6 +72,7 @@ app.get('/api/integrations/status', (_req, res) => {
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     emailProviderConfigured: Boolean(process.env.EMAIL_WEBHOOK_URL || process.env.SMTP_HOST),
     whatsappProviderConfigured: Boolean(process.env.WHATSAPP_BUSINESS_TOKEN && process.env.WHATSAPP_PHONE_ID),
+    cloudinaryConfigured: Boolean(process.env.CLOUDINARY_URL && !process.env.CLOUDINARY_URL.includes('YOUR_API_KEY')),
   });
 });
 
@@ -161,6 +166,25 @@ ${knowledgeContext || 'Sin base adicional proporcionada.'}`;
     }
     res.status(502).json({ error: 'No fue posible conectar con el asistente virtual en este momento. Intenta de nuevo en unos segundos.' });
   }
+});
+
+cloudinary.config({ secure: true });
+
+app.post('/api/cloudinary/signature', (req, res) => {
+  const cloudName = cloudinary.config().cloud_name;
+  const apiKey = cloudinary.config().api_key;
+
+  if (!process.env.CLOUDINARY_URL || !cloudName || !apiKey) {
+    res.status(503).json({ error: 'Cloudinary no está configurado en el servidor.' });
+    return;
+  }
+
+  const requestedFolder = typeof req.body?.folder === 'string' ? req.body.folder.trim() : '';
+  const folder = requestedFolder.replace(/[^a-zA-Z0-9/_-]/g, '').replace(/^\/+|\/+$/g, '') || 'felix-velez';
+  const timestamp = Math.round(Date.now() / 1000);
+  const signature = cloudinary.utils.api_sign_request({ timestamp, folder }, cloudinary.config().api_secret || '');
+
+  res.json({ cloudName, apiKey, timestamp, signature, folder });
 });
 
 async function startServer() {
