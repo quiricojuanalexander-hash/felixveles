@@ -1,0 +1,6 @@
+{
+  "name": "Félix Vélez Nutrición y Bienestar",
+  "description": "Ecosistema digital de captación de prospectos, presentación responsable de productos, academia digital de 5 niveles, sistema de duplicación por enlaces y asistente virtual con inteligencia artificial.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

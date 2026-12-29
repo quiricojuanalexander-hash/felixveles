@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable public brand content sections managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "body": { "type": "string", "maxLength": 6000 },
+        "secondaryBody": { "type": "string", "maxLength": 4000 },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "title", "body"]
+    },
+    "BrandValue": {
+      "title": "BrandValue",
+      "description": "Core business value displayed on the public page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "order": { "type": "integer" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "title", "description", "order", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Core wellness product with nutrition details, usage, and FAQs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "shortName": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "nutritionalInfo": { "type": "string", "maxLength": 2500 },
+        "ingredients": { "type": "string", "maxLength": 2000 },
+        "usageInstructions": { "type": "string", "maxLength": 1500 },
+        "officialPrice": { "type": "string", "maxLength": 120 },
+        "commercialNotice": { "type": "string", "maxLength": 800 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "isDemo": { "type": "boolean" }
+      },
+      "required": ["id", "name", "description", "order", "active"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Authorized personal testimonial clearly distinguished from medical claims.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 120 },
+        "productId": { "type": "string", "maxLength": 64 },
+        "quote": { "type": "string", "maxLength": 1200 },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "authorized": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorName", "role", "quote", "authorized", "isDemo"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Digital academy level grouping ordered video lessons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "level": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "access": { "type": "string", "enum": ["free", "members"] },
+        "active": { "type": "boolean" },
+        "order": { "type": "integer" }
+      },
+      "required": ["id", "level", "title", "access", "active", "order"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Individual video lesson within a digital academy course.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "videoType": { "type": "string", "enum": ["youtube", "external", "pending"] },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "duration": { "type": "string", "maxLength": 32 },
+        "transcript": { "type": "string", "maxLength": 4000 },
+        "order": { "type": "integer" },
+        "access": { "type": "string", "enum": ["free", "members"] },
+        "active": { "type": "boolean" },
+        "isDemo": { "type": "boolean" }
+      },
+      "required": ["id", "courseId", "title", "videoType", "order", "access", "active"]
+    },
+    "KnowledgeEntry": {
+      "title": "KnowledgeEntry",
+      "description": "Approved FAQ or document excerpt used to ground the Gemini assistant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 80 },
+        "audience": { "type": "string", "enum": ["all", "prospect", "client", "partner"] },
+        "question": { "type": "string", "maxLength": 400 },
+        "answer": { "type": "string", "maxLength": 3000 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "audience", "question", "answer", "active"]
+    },
+    "UnansweredQuestion": {
+      "title": "UnansweredQuestion",
+      "description": "Question that the virtual assistant could not answer confidently.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "maxLength": 600 },
+        "userRole": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "userRole", "status", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII user profile and business classification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "firstName": { "type": "string", "maxLength": 80 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "enum": ["superadmin", "admin", "partner", "client", "prospect"] },
+        "classification": { "type": "string", "enum": ["nuevo_prospecto", "prospecto_interesado", "cliente", "socio_en_formacion", "socio_activo"] },
+        "referralCode": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "referredByCode": { "type": "string", "maxLength": 64 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "interest": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "progressPercent": { "type": "integer" },
+        "completedLessonsCount": { "type": "integer" },
+        "lastLessonId": { "type": "string", "maxLength": 64 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastActivityAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "classification", "referralCode", "active", "progressPercent", "completedLessonsCount"]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Isolated PII document holding email and phone for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "ReferralDirectoryEntry": {
+      "title": "ReferralDirectoryEntry",
+      "description": "Publicly readable mapping from personal referral code to owner display name.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 140 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["code", "ownerUid", "ownerName", "active"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Attribution record linking a referrer to a registered contact.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerCode": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "inviteeUid": { "type": "string", "maxLength": 128 },
+        "inviteeName": { "type": "string", "maxLength": 140 },
+        "classification": { "type": "string", "enum": ["nuevo_prospecto", "prospecto_interesado", "cliente", "socio_en_formacion", "socio_activo"] },
+        "source": { "type": "string", "maxLength": 80 },
+        "progressPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "inviteeName", "classification", "source", "progressPercent"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Per-user lesson completion tracking record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "courseId", "lessonId", "completed"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Prospect capture form submission containing PII restricted to administrators.",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string", "maxLength": 80 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "interest": { "type": "string", "maxLength": 160 },
+        "referrerCode": { "type": "string", "maxLength": 64 },
+        "referrerName": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["nuevo_prospecto", "prospecto_interesado", "cliente", "socio_en_formacion", "socio_activo"] },
+        "source": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["firstName", "lastName", "email", "phone", "country", "city", "interest", "category", "source"]
+    },
+    "AutomationEvent": {
+      "title": "AutomationEvent",
+      "description": "Automated follow-up event queue pending external provider delivery.",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["welcome_pending", "info_request", "module_completed", "referral_registered", "inactivity_followup"] },
+        "targetName": { "type": "string", "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "channel": { "type": "string", "enum": ["internal", "email_pending", "whatsapp_pending"] },
+        "status": { "type": "string", "enum": ["queued", "pending_provider", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "targetName", "summary", "channel", "status"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Explicit administrator privilege grant controlled by Superadmin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role"]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "Tracks one-time initialization state.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{sectionId}": { "schema": { "$ref": "#/entities/SiteContent" }, "description": "Editable public brand content." },
+    "/brandValues/{valueId}": { "schema": { "$ref": "#/entities/BrandValue" }, "description": "Core brand values and ordering." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Main wellness products." },
+    "/testimonials/{testimonialId}": { "schema": { "$ref": "#/entities/Testimonial" }, "description": "Authorized testimonials." },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Academy courses (Levels 1-5)." },
+    "/lessons/{lessonId}": { "schema": { "$ref": "#/entities/Lesson" }, "description": "Academy video lessons." },
+    "/knowledgeBase/{entryId}": { "schema": { "$ref": "#/entities/KnowledgeEntry" }, "description": "AI assistant approved knowledge base." },
+    "/unansweredQuestions/{questionId}": { "schema": { "$ref": "#/entities/UnansweredQuestion" }, "description": "Unanswered AI assistant questions for admin review." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Non-PII user profiles." },
+    "/users/{userId}/private/contact": { "schema": { "$ref": "#/entities/UserPrivateContact" }, "description": "Owner/admin-only PII contact information." },
+    "/referralDirectory/{code}": { "schema": { "$ref": "#/entities/ReferralDirectoryEntry" }, "description": "Public referral code resolution directory." },
+    "/invitations/{invitationId}": { "schema": { "$ref": "#/entities/Invitation" }, "description": "Referrer attribution records." },
+    "/userProgress/{progressId}": { "schema": { "$ref": "#/entities/UserProgress" }, "description": "Per-user lesson progress." },
+    "/leads/{leadId}": { "schema": { "$ref": "#/entities/Lead" }, "description": "Prospect funnel submissions (admin read/write)." },
+    "/automations/{eventId}": { "schema": { "$ref": "#/entities/AutomationEvent" }, "description": "Automation event queue." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminGrant" }, "description": "Admin role grants." },
+    "/meta/{docId}": { "schema": { "$ref": "#/entities/SeedMeta" }, "description": "One-time seeding state sentinel." }
+  }
+}

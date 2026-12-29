@@ -1,0 +1,442 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCode(code) {
+      return code is string && code.size() >= 2 && code.size() <= 64 && code.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isVerified() && request.auth.token.email == 'quiricojuanalexander@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validation Blueprints
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['id', 'title', 'body'])
+        && data.keys().hasOnly(['id', 'title', 'subtitle', 'body', 'secondaryBody', 'mediaUrl', 'videoUrl', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() <= 200
+        && isOptionalString(data, 'subtitle', 400)
+        && data.body is string && data.body.size() <= 6000
+        && isOptionalString(data, 'secondaryBody', 4000)
+        && isOptionalString(data, 'mediaUrl', 1000)
+        && isOptionalString(data, 'videoUrl', 1000)
+        && isOptionalString(data, 'updatedBy', 128)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidBrandValue(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'order', 'active'])
+        && data.keys().hasOnly(['id', 'title', 'description', 'order', 'active'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+        && data.description is string && data.description.size() <= 500
+        && data.order is int
+        && data.active is bool;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'order', 'active'])
+        && data.keys().hasOnly(['id', 'name', 'shortName', 'category', 'description', 'nutritionalInfo', 'ingredients', 'usageInstructions', 'officialPrice', 'commercialNotice', 'imageUrl', 'order', 'active', 'isDemo', 'faqs'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 160
+        && isOptionalString(data, 'shortName', 80)
+        && isOptionalString(data, 'category', 100)
+        && data.description is string && data.description.size() <= 2000
+        && isOptionalString(data, 'nutritionalInfo', 2500)
+        && isOptionalString(data, 'ingredients', 2000)
+        && isOptionalString(data, 'usageInstructions', 1500)
+        && isOptionalString(data, 'officialPrice', 120)
+        && isOptionalString(data, 'commercialNotice', 800)
+        && isOptionalString(data, 'imageUrl', 1000)
+        && (!('faqs' in data) || (data.faqs is list && data.faqs.size() <= 15))
+        && data.order is int
+        && data.active is bool
+        && (!('isDemo' in data) || data.isDemo is bool);
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['id', 'authorName', 'role', 'quote', 'authorized', 'isDemo'])
+        && data.keys().hasOnly(['id', 'authorName', 'role', 'location', 'productId', 'quote', 'mediaUrl', 'authorized', 'isDemo', 'createdAt'])
+        && isValidId(data.id)
+        && data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 120
+        && data.role is string && data.role.size() <= 120
+        && isOptionalString(data, 'location', 120)
+        && isOptionalString(data, 'productId', 64)
+        && data.quote is string && data.quote.size() > 0 && data.quote.size() <= 1200
+        && isOptionalString(data, 'mediaUrl', 1000)
+        && data.authorized is bool
+        && data.isDemo is bool
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll(['id', 'level', 'title', 'access', 'active', 'order'])
+        && data.keys().hasOnly(['id', 'level', 'title', 'description', 'access', 'active', 'order'])
+        && isValidId(data.id)
+        && data.level is int && data.level >= 1 && data.level <= 20
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && isOptionalString(data, 'description', 1000)
+        && data.access in ['free', 'members']
+        && data.active is bool
+        && data.order is int;
+    }
+
+    function isValidLesson(data) {
+      return data.keys().hasAll(['id', 'courseId', 'title', 'videoType', 'order', 'access', 'active'])
+        && data.keys().hasOnly(['id', 'courseId', 'title', 'description', 'videoUrl', 'videoType', 'thumbnailUrl', 'duration', 'transcript', 'order', 'access', 'active', 'isDemo'])
+        && isValidId(data.id)
+        && isValidId(data.courseId)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 180
+        && isOptionalString(data, 'description', 1500)
+        && isOptionalString(data, 'videoUrl', 1000)
+        && data.videoType in ['youtube', 'external', 'pending']
+        && isOptionalString(data, 'thumbnailUrl', 1000)
+        && isOptionalString(data, 'duration', 32)
+        && isOptionalString(data, 'transcript', 4000)
+        && data.order is int
+        && data.access in ['free', 'members']
+        && data.active is bool
+        && (!('isDemo' in data) || data.isDemo is bool);
+    }
+
+    function isValidKnowledgeEntry(data) {
+      return data.keys().hasAll(['id', 'category', 'audience', 'question', 'answer', 'active'])
+        && data.keys().hasOnly(['id', 'category', 'audience', 'question', 'answer', 'active', 'updatedAt'])
+        && isValidId(data.id)
+        && data.category is string && data.category.size() <= 80
+        && data.audience in ['all', 'prospect', 'client', 'partner']
+        && data.question is string && data.question.size() > 0 && data.question.size() <= 400
+        && data.answer is string && data.answer.size() > 0 && data.answer.size() <= 3000
+        && data.active is bool
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidUnansweredQuestion(data) {
+      return data.keys().hasAll(['question', 'userRole', 'status', 'createdAt'])
+        && data.keys().hasOnly(['question', 'userRole', 'status', 'createdAt'])
+        && data.question is string && data.question.size() >= 3 && data.question.size() <= 600
+        && data.userRole is string && data.userRole.size() <= 40
+        && data.status in ['pending', 'resolved']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'classification', 'referralCode', 'active', 'progressPercent', 'completedLessonsCount'])
+        && data.keys().hasOnly(['uid', 'displayName', 'firstName', 'lastName', 'role', 'classification', 'referralCode', 'referredByUid', 'referredByCode', 'country', 'city', 'interest', 'active', 'progressPercent', 'completedLessonsCount', 'lastLessonId', 'isDemo', 'createdAt', 'updatedAt', 'lastActivityAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 140
+        && isOptionalString(data, 'firstName', 80)
+        && isOptionalString(data, 'lastName', 80)
+        && data.role in ['superadmin', 'admin', 'partner', 'client', 'prospect']
+        && data.classification in ['nuevo_prospecto', 'prospecto_interesado', 'cliente', 'socio_en_formacion', 'socio_activo']
+        && isValidCode(data.referralCode)
+        && isOptionalString(data, 'referredByUid', 128)
+        && isOptionalString(data, 'referredByCode', 64)
+        && isOptionalString(data, 'country', 80)
+        && isOptionalString(data, 'city', 80)
+        && isOptionalString(data, 'interest', 120)
+        && data.active is bool
+        && data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.completedLessonsCount is int && data.completedLessonsCount >= 0 && data.completedLessonsCount <= 500
+        && isOptionalString(data, 'lastLessonId', 64)
+        && (!('isDemo' in data) || data.isDemo is bool)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && (!('lastActivityAt' in data) || data.lastActivityAt is timestamp);
+    }
+
+    function isValidPrivateContact(data) {
+      return data.keys().hasAll(['uid', 'email'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && isOptionalString(data, 'phone', 40)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidReferralEntry(data) {
+      return data.keys().hasAll(['code', 'ownerUid', 'ownerName', 'active'])
+        && data.keys().hasOnly(['code', 'ownerUid', 'ownerName', 'active'])
+        && isValidCode(data.code)
+        && isValidId(data.ownerUid)
+        && data.ownerName is string && data.ownerName.size() > 0 && data.ownerName.size() <= 140
+        && data.active is bool;
+    }
+
+    function isValidInvitation(data) {
+      return data.keys().hasAll(['referrerUid', 'referrerCode', 'inviteeName', 'classification', 'source', 'progressPercent'])
+        && data.keys().hasOnly(['referrerUid', 'referrerCode', 'inviteeUid', 'inviteeName', 'classification', 'source', 'progressPercent', 'createdAt'])
+        && isValidId(data.referrerUid)
+        && isValidCode(data.referrerCode)
+        && isOptionalString(data, 'inviteeUid', 128)
+        && data.inviteeName is string && data.inviteeName.size() > 0 && data.inviteeName.size() <= 140
+        && data.classification in ['nuevo_prospecto', 'prospecto_interesado', 'cliente', 'socio_en_formacion', 'socio_activo']
+        && data.source is string && data.source.size() <= 80
+        && data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll(['uid', 'courseId', 'lessonId', 'completed'])
+        && data.keys().hasOnly(['uid', 'courseId', 'lessonId', 'completed', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidId(data.courseId)
+        && isValidId(data.lessonId)
+        && data.completed is bool
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['firstName', 'lastName', 'email', 'phone', 'country', 'city', 'interest', 'category', 'source'])
+        && data.keys().hasOnly(['firstName', 'lastName', 'email', 'phone', 'country', 'city', 'interest', 'referrerCode', 'referrerName', 'category', 'source', 'notes', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.firstName is string && data.firstName.size() > 0 && data.firstName.size() <= 80
+        && data.lastName is string && data.lastName.size() > 0 && data.lastName.size() <= 80
+        && isValidEmail(data.email)
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && data.country is string && data.country.size() > 0 && data.country.size() <= 80
+        && data.city is string && data.city.size() > 0 && data.city.size() <= 80
+        && data.interest is string && data.interest.size() > 0 && data.interest.size() <= 160
+        && isOptionalString(data, 'referrerCode', 64)
+        && isOptionalString(data, 'referrerName', 140)
+        && data.category in ['nuevo_prospecto', 'prospecto_interesado', 'cliente', 'socio_en_formacion', 'socio_activo']
+        && data.source is string && data.source.size() > 0 && data.source.size() <= 100
+        && isOptionalString(data, 'notes', 1500)
+        && (!('isDemo' in data) || data.isDemo is bool)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidAutomation(data) {
+      return data.keys().hasAll(['eventType', 'targetName', 'summary', 'channel', 'status'])
+        && data.keys().hasOnly(['eventType', 'targetName', 'summary', 'channel', 'status', 'createdAt'])
+        && data.eventType in ['welcome_pending', 'info_request', 'module_completed', 'referral_registered', 'inactivity_followup']
+        && data.targetName is string && data.targetName.size() > 0 && data.targetName.size() <= 140
+        && data.summary is string && data.summary.size() > 0 && data.summary.size() <= 400
+        && data.channel in ['internal', 'email_pending', 'whatsapp_pending']
+        && data.status in ['queued', 'pending_provider', 'reviewed']
+        && (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidAdminGrant(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 140
+        && data.role == 'admin'
+        && (!('grantedAt' in data) || data.grantedAt is timestamp);
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['seeded'])
+        && data.keys().hasOnly(['seeded', 'seededAt'])
+        && data.seeded is bool
+        && (!('seededAt' in data) || data.seededAt is timestamp);
+    }
+
+    // 1. Public Brand Content
+    match /siteContent/{sectionId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(sectionId) && isValidSiteContent(incoming());
+      allow delete: if isAdmin() && isValidId(sectionId);
+    }
+
+    // 2. Brand Values
+    match /brandValues/{valueId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(valueId) && isValidBrandValue(incoming());
+      allow delete: if isAdmin() && isValidId(valueId);
+    }
+
+    // 3. Products
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // 4. Testimonials
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(testimonialId) && isValidTestimonial(incoming());
+      allow delete: if isAdmin() && isValidId(testimonialId);
+    }
+
+    // 5. Academy Courses
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(courseId) && isValidCourse(incoming());
+      allow delete: if isAdmin() && isValidId(courseId);
+    }
+
+    // 6. Academy Lessons (free readable publicly, private requires sign-in)
+    match /lessons/{lessonId} {
+      allow get: if isValidId(lessonId) && (existing().access == 'free' || isSignedIn());
+      allow list: if resource.data.access == 'free' || isSignedIn();
+      allow create, update: if isAdmin() && isValidId(lessonId) && isValidLesson(incoming());
+      allow delete: if isAdmin() && isValidId(lessonId);
+    }
+
+    // 7. Knowledge Base for AI Assistant
+    match /knowledgeBase/{entryId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(entryId) && isValidKnowledgeEntry(incoming());
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    // 8. Unanswered Questions Log
+    match /unansweredQuestions/{questionId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(questionId)
+        && isValidUnansweredQuestion(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(questionId) && isValidUnansweredQuestion(incoming());
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+
+    // 9. User Profiles (Non-PII)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isSuperAdmin() && incoming().uid == userId && incoming().role == 'superadmin') ||
+        (isOwner(userId) && incoming().uid == request.auth.uid && incoming().role == 'prospect' && incoming().classification == 'nuevo_prospecto' && incoming().active == true && incoming().progressPercent == 0 && incoming().completedLessonsCount == 0 && (!('createdAt' in incoming()) || incoming().createdAt == request.time)) ||
+        (isAdmin() && incoming().role != 'superadmin')
+      );
+      allow update: if isVerified() && isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isAdmin() && incoming().uid == existing().uid && (existing().role != 'superadmin' || isSuperAdmin())) ||
+        (isOwner(userId)
+          && incoming().uid == existing().uid
+          && incoming().role == existing().role
+          && incoming().classification == existing().classification
+          && incoming().active == existing().active
+          && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'firstName', 'lastName', 'country', 'city', 'interest', 'progressPercent', 'completedLessonsCount', 'lastLessonId', 'updatedAt', 'lastActivityAt'])
+          && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time))
+      );
+      allow delete: if isSuperAdmin() && isValidId(userId);
+
+      // Isolated PII Contact Subcollection
+      match /private/contact {
+        allow get: if isOwner(userId) || isAdmin();
+        allow create, update: if isVerified() && isValidPrivateContact(incoming()) && incoming().uid == userId && (isOwner(userId) || isAdmin());
+        allow delete: if isSuperAdmin();
+      }
+    }
+
+    // 10. Public Referral Code Directory (Zero PII)
+    match /referralDirectory/{code} {
+      allow get: if isValidCode(code);
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidCode(code) && isValidReferralEntry(incoming()) && (incoming().ownerUid == request.auth.uid || isAdmin());
+      allow update: if isVerified() && isValidCode(code) && isValidReferralEntry(incoming()) && (
+        isAdmin() || (existing().ownerUid == request.auth.uid && incoming().ownerUid == existing().ownerUid && incoming().diff(existing()).affectedKeys().hasOnly(['ownerName', 'active']))
+      );
+      allow delete: if isAdmin() && isValidCode(code);
+    }
+
+    // 11. Invitations / Referral Attribution
+    match /invitations/{invitationId} {
+      allow get: if isValidId(invitationId) && (isAdmin() || (isSignedIn() && existing().referrerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.referrerUid == request.auth.uid);
+      allow create: if isValidId(invitationId) && isValidInvitation(incoming())
+        && exists(/databases/$(database)/documents/referralDirectory/$(incoming().referrerCode))
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time)
+        && (isAdmin() || (isSignedIn() && incoming().inviteeUid == request.auth.uid) || !('inviteeUid' in incoming()));
+      allow update: if isVerified() && isValidId(invitationId) && isValidInvitation(incoming()) && (
+        isAdmin() || (existing().inviteeUid == request.auth.uid && incoming().referrerUid == existing().referrerUid && incoming().diff(existing()).affectedKeys().hasOnly(['progressPercent']))
+      );
+      allow delete: if isAdmin() && isValidId(invitationId);
+    }
+
+    // 12. User Academy Progress
+    match /userProgress/{progressId} {
+      allow get: if isValidId(progressId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isVerified() && isValidId(progressId) && isValidUserProgress(incoming()) && incoming().uid == request.auth.uid && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow update: if isVerified() && isValidId(progressId) && isValidUserProgress(incoming()) && (
+        isAdmin() || (existing().uid == request.auth.uid && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time))
+      );
+      allow delete: if isAdmin() && isValidId(progressId);
+    }
+
+    // 13. Leads Funnel Submissions (Write-only for public, Read/Manage strictly Admin)
+    match /leads/{leadId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(leadId) && isValidLead(incoming())
+        && incoming().category == 'nuevo_prospecto'
+        && (!('isDemo' in incoming()) || incoming().isDemo == false || isAdmin())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time)
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow update: if isAdmin() && isValidId(leadId) && isValidLead(incoming());
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+
+    // 14. Automations Queue
+    match /automations/{eventId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(eventId) && isValidAutomation(incoming())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time)
+        && (isAdmin() || incoming().status in ['queued', 'pending_provider']);
+      allow update: if isAdmin() && isValidId(eventId) && isValidAutomation(incoming());
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // 15. Admin Grants
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin() && isValidId(uid) && isValidAdminGrant(incoming()) && incoming().uid == uid;
+      allow delete: if isSuperAdmin() && isValidId(uid);
+    }
+
+    // 16. Meta Sentinel (One-time seeding state)
+    match /meta/{docId} {
+      allow get: if isAdmin() && isValidId(docId);
+      allow create, update: if isAdmin() && isValidId(docId) && isValidSeedMeta(incoming());
+      allow delete: if isSuperAdmin() && isValidId(docId);
+    }
+  }
+}
